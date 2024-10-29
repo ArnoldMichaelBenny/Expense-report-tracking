@@ -29,6 +29,19 @@
 		"inputs": [
 			{
 				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			}
+		],
+		"name": "addAuditor",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
 				"name": "owner",
 				"type": "address"
 			}
@@ -109,9 +122,22 @@
 		"anonymous": false,
 		"inputs": [
 			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "admin",
+				"type": "address"
+			}
+		],
+		"name": "ContractInitialized",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
 				"indexed": true,
 				"internalType": "address",
-				"name": "contractor",
+				"name": "user",
 				"type": "address"
 			}
 		],
@@ -124,7 +150,7 @@
 			{
 				"indexed": true,
 				"internalType": "address",
-				"name": "contractor",
+				"name": "user",
 				"type": "address"
 			}
 		],
@@ -323,6 +349,19 @@
 	{
 		"inputs": [
 			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			}
+		],
+		"name": "revokeAuditor",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "bytes32",
 				"name": "role",
 				"type": "bytes32"
@@ -445,6 +484,19 @@
 		"inputs": [
 			{
 				"internalType": "address",
+				"name": "newAdmin",
+				"type": "address"
+			}
+		],
+		"name": "transferAdminRole",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
 				"name": "newOwner",
 				"type": "address"
 			}
@@ -516,6 +568,25 @@
 	{
 		"inputs": [
 			{
+				"internalType": "bytes32",
+				"name": "role",
+				"type": "bytes32"
+			}
+		],
+		"name": "getAddressesWithRole",
+		"outputs": [
+			{
+				"internalType": "address[]",
+				"name": "",
+				"type": "address[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "uint256",
 				"name": "reportId",
 				"type": "uint256"
@@ -552,27 +623,12 @@
 					},
 					{
 						"internalType": "address",
-						"name": "submittedBy",
-						"type": "address"
-					},
-					{
-						"internalType": "address",
 						"name": "auditedBy",
 						"type": "address"
 					},
 					{
 						"internalType": "uint256",
 						"name": "projectId",
-						"type": "uint256"
-					},
-					{
-						"internalType": "uint256",
-						"name": "approvalTimestamp",
-						"type": "uint256"
-					},
-					{
-						"internalType": "uint256",
-						"name": "rejectionTimestamp",
 						"type": "uint256"
 					}
 				],
@@ -604,6 +660,19 @@
 		"type": "function"
 	},
 	{
+		"inputs": [],
+		"name": "getTotalReports",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
 		"inputs": [
 			{
 				"internalType": "bytes32",
@@ -617,6 +686,57 @@
 			}
 		],
 		"name": "hasRole",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			}
+		],
+		"name": "isAuditor",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "isPaused",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			}
+		],
+		"name": "isRegisteredContractor",
 		"outputs": [
 			{
 				"internalType": "bool",
@@ -722,27 +842,12 @@
 			},
 			{
 				"internalType": "address",
-				"name": "submittedBy",
-				"type": "address"
-			},
-			{
-				"internalType": "address",
 				"name": "auditedBy",
 				"type": "address"
 			},
 			{
 				"internalType": "uint256",
 				"name": "projectId",
-				"type": "uint256"
-			},
-			{
-				"internalType": "uint256",
-				"name": "approvalTimestamp",
-				"type": "uint256"
-			},
-			{
-				"internalType": "uint256",
-				"name": "rejectionTimestamp",
 				"type": "uint256"
 			}
 		],

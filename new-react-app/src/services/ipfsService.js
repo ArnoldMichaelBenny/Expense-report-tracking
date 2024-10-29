@@ -12,8 +12,10 @@ export const uploadToIPFS = async (file) => {
         if (!backendUrl) {
             throw new Error('Backend URL is not defined. Please check your environment variables.');
         }
+        console.log(`Backend URL: ${backendUrl}`); // Log the backend URL for debugging
 
         // Send the file to the backend
+        console.log('Uploading file to IPFS...');
         const response = await axios.post(`${backendUrl}/upload`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
@@ -25,6 +27,7 @@ export const uploadToIPFS = async (file) => {
         
         // Check if IpfsHash is present in the response
         if (response.data && response.data.IpfsHash) {
+            console.log('IPFS Hash returned:', response.data.IpfsHash); // Log the IPFS hash
             return response.data.IpfsHash; // Assuming the response has IpfsHash
         } else {
             throw new Error('Upload successful, but no IpfsHash returned from the server.');

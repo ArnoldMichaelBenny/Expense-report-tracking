@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { initializeContract } from '../services/contractService';
 import { toast } from 'react-toastify';
@@ -8,10 +8,27 @@ const RoleAssignment = () => {
     const [accountAddress, setAccountAddress] = useState('');
     const [rolesForAccount, setRolesForAccount] = useState([]);
     const [addressesWithRole, setAddressesWithRole] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState({ assign: false, revoke: false, checkRoles: false, checkAddresses: false });
     const contractRef = useRef(null);
+    const AUDITOR_ROLE_BYTES32 = ethers.utils.keccak256(ethers.utils.toUtf8Bytes("AUDITOR_ROLE"));
+    const CONTRACTOR_ROLE_BYTES32 = ethers.utils.keccak256(ethers.utils.toUtf8Bytes("CONTRACTOR_ROLE"));
+    const DEFAULT_ADMIN_ROLE_BYTES32 = ethers.constants.HashZero; // 0x0000000000000000000000000000000000000000000000000000000000000000
 
-    const roleOptions = ["AUDITOR_ROLE", "ADMIN_ROLE", "CONTRACTOR_ROLE"];
+    
+    const roleOptions = ["AUDITOR_ROLE", "CONTRACTOR_ROLE", "DEFAULT_ADMIN_ROLE"]; // Include the admin role
+
+    // Utility function to convert role to Bytes32
+    const getRoleBytes32 = (role) => {
+        return ethers.utils.formatBytes32String(role);
+    };
+
+    const isContractInitialized = () => {
+        if (!contractRef.current) {
+            toast.error('Contract is not initialized. Please connect your wallet.');
+            return false;
+        }
+        return true;
+    };
 
     useEffect(() => {
         const initContract = async () => {
@@ -20,14 +37,36 @@ const RoleAssignment = () => {
                 contractRef.current = contractInstance;
                 if (!contractInstance) {
                     toast.error('Failed to initialize contract. Please connect your wallet.');
+                    return;
                 }
+                setupEventListeners(contractInstance);
             } catch (error) {
                 toast.error('Failed to initialize contract. Please connect your wallet.');
-                console.error('Contract initialization failed:', error);
             }
         };
+
+        const setupEventListeners = (contractInstance) => {
+            const refreshRoles = (user) => {
+                if (user.toLowerCase() === accountAddress.toLowerCase()) {
+                    checkRolesForAccount();
+                }
+            };
+
+            contractInstance.on('AuditorAdded', refreshRoles);
+            contractInstance.on('AuditorRevoked', refreshRoles);
+            contractInstance.on('ContractorRegistered', refreshRoles);
+            contractInstance.on('ContractorDeregistered', refreshRoles);
+        };
+
         initContract();
-    }, []);
+
+        // Cleanup event listeners when component unmounts
+        return () => {
+            if (contractRef.current) {
+                contractRef.current.removeAllListeners();
+            }
+        };
+    }, [accountAddress]);
 
     const handleRoleAction = async (action) => {
         if (!selectedRole || !accountAddress) {
@@ -40,87 +79,118 @@ const RoleAssignment = () => {
             return;
         }
 
-        if (!contractRef.current) {
-            toast.error('Contract is not initialized. Please connect your wallet.');
-            return;
-        }
+        if (!isContractInitialized()) return;
 
-        setLoading(true);
+        setLoading((prev) => ({ ...prev, [action]: true }));
         try {
-            const roleBytes32 = ethers.utils.formatBytes32String(selectedRole);
-            const transaction = action === 'assign' 
-                ? await contractRef.current.grantRole(roleBytes32, accountAddress)
-                : await contractRef.current.revokeRole(roleBytes32, accountAddress);
+            const roleBytes32 = getRoleBytes32(selectedRole);
 
-            await transaction.wait();
+            if (selectedRole === 'CONTRACTOR_ROLE' && action === 'assign') {
+                const isRegistered = await contractRef.current.isRegisteredContractor(accountAddress);
+                if (isRegistered) {
+                    toast.error('Contractor is already registered.');
+                    return; // Exit if the contractor is already registered
+                }
+            }
+
+            const transaction = action === 'assign'
+                ? selectedRole === 'AUDITOR_ROLE'
+                    ? await contractRef.current.addAuditor(accountAddress)
+                    : await contractRef.current.registerContractor(accountAddress)
+                : selectedRole === 'AUDITOR_ROLE'
+                    ? await contractRef.current.revokeAuditor(accountAddress)
+                    : await contractRef.current.deregisterContractor(accountAddress);
+
+            await transaction.wait(); // Wait for the transaction to confirm
+            await checkRolesForAccount(); // Refresh roles for the account
+
             toast.success(`Role ${selectedRole} ${action === 'assign' ? 'assigned to' : 'revoked from'} ${accountAddress} successfully!`);
-            setAccountAddress('');
+            setAccountAddress(''); // Clear the input
+            setRolesForAccount([]); // Clear roles after action
         } catch (error) {
-            console.error(`Error during role ${action}:`, error);
             toast.error(`Failed to ${action} role: ${error.message}`);
         } finally {
-            setLoading(false);
+            setLoading((prev) => ({ ...prev, [action]: false }));
         }
     };
 
-    const checkRolesForAccount = async () => {
+    const checkRolesForAccount = useCallback(async () => {
         if (!ethers.utils.isAddress(accountAddress)) {
             toast.error('Invalid account address.');
             return;
         }
-
-        if (!contractRef.current) {
-            toast.error('Contract is not initialized. Please connect your wallet.');
-            return;
-        }
-
-        setLoading(true);
+    
+        if (!isContractInitialized()) return;
+    
+        setLoading((prev) => ({ ...prev, checkRoles: true }));
         try {
             const roles = [];
-            for (const role of roleOptions) {
-                const roleBytes32 = ethers.utils.formatBytes32String(role);
-                const hasRole = await contractRef.current.hasRole(roleBytes32, accountAddress);
+            const roleMappings = [
+                { name: "AUDITOR_ROLE", value: AUDITOR_ROLE_BYTES32 },
+                { name: "CONTRACTOR_ROLE", value: CONTRACTOR_ROLE_BYTES32 },
+                { name: "DEFAULT_ADMIN_ROLE", value: DEFAULT_ADMIN_ROLE_BYTES32 }
+            ];
+    
+            for (const role of roleMappings) {
+                const hasRole = await contractRef.current.hasRole(role.value, accountAddress);
                 if (hasRole) {
-                    roles.push(role);
+                    roles.push(role.name);
                 }
             }
+            console.log(`Roles for account ${accountAddress}:`, roles); // Log the roles for debugging
             setRolesForAccount(roles);
         } catch (error) {
-            console.error('Error checking roles for account:', error);
             toast.error('Failed to check roles for account.');
         } finally {
-            setLoading(false);
+            setLoading((prev) => ({ ...prev, checkRoles: false }));
         }
-    };
+    }, [accountAddress]);
+    
+    
 
     const checkAddressesWithRole = async () => {
         if (!selectedRole) {
             toast.error('Please select a role to check.');
             return;
         }
-
-        if (!contractRef.current) {
-            toast.error('Contract is not initialized. Please connect your wallet.');
-            return;
-        }
-
-        setLoading(true);
+    
+        if (!isContractInitialized()) return;
+    
+        setLoading((prev) => ({ ...prev, checkAddresses: true }));
         try {
-            const addresses = await contractRef.current.getAddressesWithRole(ethers.utils.formatBytes32String(selectedRole));
-            setAddressesWithRole(addresses);
+            // Get the bytes32 representation of the selected role
+            const roleBytes32 = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(selectedRole));
+            
+            console.log(`Checking addresses with role ${selectedRole}, bytes32: ${roleBytes32}`);
+    
+            // Call the smart contract function to get the addresses with the specified role
+            const addresses = await contractRef.current.getAddressesWithRole(roleBytes32);
+    
+            // Check if addresses were found and log the appropriate message
+            if (addresses && addresses.length > 0) {
+                console.log(`Addresses with role ${selectedRole}:`, addresses);
+                toast.success(`Found ${addresses.length} addresses with the ${selectedRole} role.`);
+            } else {
+                console.log(`No addresses found with role ${selectedRole}`);
+                toast.info(`No addresses found with the ${selectedRole} role.`);
+            }
+    
+            // Update the state with the list of addresses
+            setAddressesWithRole(addresses || []);
         } catch (error) {
-            console.error('Error checking addresses with role:', error);
             toast.error('Failed to check addresses with role.');
+            console.error('Error checking addresses with role:', error);
         } finally {
-            setLoading(false);
+            setLoading((prev) => ({ ...prev, checkAddresses: false }));
         }
     };
-
+    
+    
     return (
         <div>
             <h2>Role Assignment</h2>
             <div>
-                <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} disabled={loading}>
+                <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} disabled={loading.assign || loading.revoke}>
                     <option value="">Select Role</option>
                     {roleOptions.map((role) => (
                         <option key={role} value={role}>{role}</option>
@@ -131,13 +201,13 @@ const RoleAssignment = () => {
                     placeholder="Account Address"
                     value={accountAddress}
                     onChange={(e) => setAccountAddress(e.target.value)}
-                    disabled={loading}
+                    disabled={loading.assign || loading.revoke}
                 />
-                <button onClick={() => handleRoleAction('assign')} disabled={loading}>
-                    {loading ? 'Assigning Role...' : 'Assign Role'}
+                <button onClick={() => handleRoleAction('assign')} disabled={loading.assign}>
+                    {loading.assign ? 'Assigning Role...' : 'Assign Role'}
                 </button>
-                <button onClick={() => handleRoleAction('revoke')} disabled={loading}>
-                    {loading ? 'Revoking Role...' : 'Revoke Role'}
+                <button onClick={() => handleRoleAction('revoke')} disabled={loading.revoke}>
+                    {loading.revoke ? 'Revoking Role...' : 'Revoke Role'}
                 </button>
             </div>
 
@@ -148,10 +218,10 @@ const RoleAssignment = () => {
                     placeholder="Account Address"
                     value={accountAddress}
                     onChange={(e) => setAccountAddress(e.target.value)}
-                    disabled={loading}
+                    disabled={loading.checkRoles}
                 />
-                <button onClick={checkRolesForAccount} disabled={loading}>
-                    {loading ? 'Checking...' : 'Check Roles'}
+                <button onClick={checkRolesForAccount} disabled={loading.checkRoles}>
+                    {loading.checkRoles ? 'Checking...' : 'Check Roles'}
                 </button>
                 {rolesForAccount.length > 0 && (
                     <div>
@@ -167,14 +237,17 @@ const RoleAssignment = () => {
 
             <div>
                 <h3>Check Addresses with Role</h3>
-                <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} disabled={loading}>
+                <select value={selectedRole} onChange={(e) => {
+                    setSelectedRole(e.target.value);
+                    setAddressesWithRole([]); // Clear previous addresses
+                }} disabled={loading.checkAddresses}>
                     <option value="">Select Role</option>
                     {roleOptions.map((role) => (
                         <option key={role} value={role}>{role}</option>
                     ))}
                 </select>
-                <button onClick={checkAddressesWithRole} disabled={loading}>
-                    {loading ? 'Checking...' : 'Check Addresses'}
+                <button onClick={checkAddressesWithRole} disabled={loading.checkAddresses}>
+                    {loading.checkAddresses ? 'Checking...' : 'Check Addresses'}
                 </button>
                 {addressesWithRole.length > 0 && (
                     <div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { submitReport, fetchReportCount, initializeContract } from '../services/contractService';
 import { toast } from 'react-toastify';
+import { ethers } from 'ethers';
 
 const FileUpload = () => {
     const [file, setFile] = useState(null);
@@ -10,28 +11,37 @@ const FileUpload = () => {
     const [metadata, setMetadata] = useState('');
     const [loading, setLoading] = useState(false);
     const [reportCount, setReportCount] = useState(0);
-    const contractRef = useRef(null); // Use a ref for the contract instance
+    const [accountAddress, setAccountAddress] = useState('');
+    const contractRef = useRef(null);
 
     useEffect(() => {
         const initialize = async () => {
             try {
+                console.log('Initializing contract...');
                 const contractInstance = await initializeContract();
-                contractRef.current = contractInstance; // Store the contract instance in the ref
+                contractRef.current = contractInstance;
+
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const currentAccount = accounts[0];
+                setAccountAddress(currentAccount);
+                console.log('Connected account:', currentAccount);
+
                 if (contractInstance) {
                     const count = await fetchReportCount(contractInstance);
                     setReportCount(count);
                     localStorage.setItem('reportCount', count);
+                    console.log('Fetched report count:', count);
                 } else {
                     toast.error('Contract initialization failed. Please connect your wallet.');
-                    console.error('Contract initialization failed.');
                 }
             } catch (error) {
-                toast.error('Error initializing contract. Please connect your wallet.');
                 console.error('Error initializing contract:', error);
+                toast.error('Error initializing contract. Please connect your wallet.');
             }
         };
 
         const loadSavedData = () => {
+            console.log('Loading saved data from localStorage...');
             const savedReport = localStorage.getItem('reportDetails');
             const savedCount = localStorage.getItem('reportCount');
             if (savedReport) {
@@ -39,9 +49,11 @@ const FileUpload = () => {
                 setIpfsHash(ipfsHash);
                 setMetadata(metadata);
                 setProjectId(projectId);
+                console.log('Loaded saved report details:', { ipfsHash, metadata, projectId });
             }
             if (savedCount) {
                 setReportCount(Number(savedCount));
+                console.log('Loaded saved report count:', savedCount);
             }
         };
 
@@ -50,36 +62,50 @@ const FileUpload = () => {
     }, []);
 
     const handleFileChange = (event) => {
-        setFile(event.target.files[0]);
+        const selectedFile = event.target.files[0];
+        setFile(selectedFile);
+        console.log('Selected file:', selectedFile);
     };
 
     const handleUpload = async () => {
         if (!file || !projectId || !metadata) {
             toast.error('Please fill in all fields.');
+            console.log('Upload failed: missing file, projectId, or metadata');
             return;
         }
 
         setLoading(true);
+        console.log('Uploading report...');
         try {
-            // Check if contract is initialized
             if (!contractRef.current) {
                 throw new Error('Contract is not initialized. Please connect your wallet.');
+            }
+
+            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const currentAccount = accounts[0];
+            console.log('Current account:', currentAccount);
+
+            const isRegistered = await contractRef.current.registeredContractors(currentAccount);
+            console.log('Is current account registered as contractor:', isRegistered);
+            if (!isRegistered) {
+                toast.error('Account is not registered as a contractor.');
+                return;
             }
 
             // Upload the file to IPFS and get the CID
             const ipfsHash = await uploadFileToIPFS(file);
             setIpfsHash(ipfsHash); // Set IPFS hash after upload
+            console.log('Uploaded file to IPFS, received hash:', ipfsHash);
 
             // Submit the report with the IPFS hash and metadata
             await submitReport(ipfsHash, projectId, ipfsHash, metadata, contractRef.current);
+            console.log('Report submitted with IPFS hash:', ipfsHash);
 
             // Fetch and update the report count
             const updatedReportCount = await fetchReportCount(contractRef.current);
             setReportCount(updatedReportCount);
-
-            // Save report details and count to local storage
-            localStorage.setItem('reportDetails', JSON.stringify({ ipfsHash, metadata, projectId }));
-            localStorage.setItem('reportCount', updatedReportCount);
+            localStorage.setItem('reportCount', updatedReportCount.toString());
+            console.log('Updated report count:', updatedReportCount);
 
             // Clear the input fields
             resetForm();
@@ -87,9 +113,11 @@ const FileUpload = () => {
             toast.success('Report submitted successfully!');
         } catch (error) {
             console.error('Error during submission:', error);
-            toast.error(`Error during submission: ${error.response?.data?.message || error.message}`);
+            const errorMessage = error.response?.data?.message || error.message;
+            toast.error(`Error during submission: ${errorMessage}`);
         } finally {
             setLoading(false);
+            console.log('Upload process completed, loading state set to false.');
         }
     };
 
@@ -98,14 +126,18 @@ const FileUpload = () => {
         formData.append('file', file);
 
         try {
+            console.log('Uploading file to IPFS...');
             const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/upload`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
 
-            if (response.data && response.data.IpfsHash) {
-                return response.data.IpfsHash; // Return IPFS hash
+            const { IpfsHash } = response.data;
+            console.log('IPFS upload response:', response.data);
+
+            if (IpfsHash) {
+                return IpfsHash;
             } else {
-                throw new Error('Invalid response from server.');
+                throw new Error('Invalid response from server: Missing IpfsHash.');
             }
         } catch (error) {
             console.error('IPFS upload error:', error);
@@ -114,6 +146,7 @@ const FileUpload = () => {
     };
 
     const resetForm = () => {
+        console.log('Resetting form fields...');
         setFile(null);
         setIpfsHash('');
         setProjectId('');
