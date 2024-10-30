@@ -1,3 +1,5 @@
+/* App.css */
+
 .App {
   text-align: center;
 }
@@ -14,7 +16,7 @@
 }
 
 .App-header {
-  background-color: #282c34;
+  background-color: #282c34; /* You might want to use a different color for your header */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -28,11 +30,39 @@
   color: #61dafb;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Navbar styles */
+nav {
+  background-color: #71C9CE; /* Change this to your preferred navbar color */
+  padding: 10px 0;
+}
+
+nav ul {
+  list-style: none; /* Remove bullets */
+  padding: 0;
+}
+
+nav ul li {
+  display: inline; /* Horizontal list items */
+  margin: 0 15px; /* Spacing between items */
+}
+
+nav ul li a {
+  text-decoration: none; /* Remove underline */
+  color: white; /* Navbar link color */
+  font-weight: bold;
+}
+
+nav ul li a:hover {
+  color: #E3FDFD; /* Change color on hover */
+}
+
+/* Content area */
+.content {
+  padding: 20px; /* Padding for the content area */
+}
+
+/* Optional: Add styles for loading state */
+.loading {
+  font-size: 1.5rem;
+  color: #333; /* Color for loading text */
 }

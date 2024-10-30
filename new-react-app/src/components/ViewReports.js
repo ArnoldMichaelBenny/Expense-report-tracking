@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchReportDetails, fetchReportCount } from '../services/contractService';
 import { toast } from 'react-toastify';
-import { ethers } from 'ethers'; // Import ethers to handle BigNumber
+import { ethers } from 'ethers';
 
 const ViewReports = () => {
     const [reports, setReports] = useState([]);
@@ -20,11 +20,11 @@ const ViewReports = () => {
                 setReportCount(count);
 
                 const fetchedReports = [];
-                for (let i = 1; i <= count; i++) { // Assuming report IDs start from 1
+                for (let i = 1; i <= count; i++) {
                     console.log(`Fetching details for report ID: ${i}`);
                     const reportDetails = await fetchReportDetails(i);
                     console.log(`Fetched report details for ID ${i}:`, reportDetails);
-                    fetchedReports.push(reportDetails);
+                    fetchedReports.push({ id: i, ...reportDetails });
                 }
                 setReports(fetchedReports);
                 console.log('All reports fetched:', fetchedReports);
@@ -41,42 +41,45 @@ const ViewReports = () => {
     }, []);
 
     const handleSearch = (e) => {
-        const query = e.target.value;
-        setSearchQuery(query);
-        console.log('Search query updated:', query);
+        setSearchQuery(e.target.value);
+        console.log('Search query updated:', e.target.value);
     };
 
     const filteredReports = reports.filter(report => {
         const { projectId, ipfsHash, metadata } = report;
 
-        // Check if the search query matches projectId or other details
+        // Convert projectId to a string for comparison
+        const projectIdString = ethers.utils.formatUnits(projectId, 0).toString();
+
         const isMatch =
-            projectId.toString() === searchQuery ||  // Match exact project ID
-            ipfsHash.includes(searchQuery) ||       // Match IPFS hash
+            projectIdString === searchQuery || // Match project ID
+            ipfsHash.includes(searchQuery) || // Match IPFS hash
             metadata.toLowerCase().includes(searchQuery.toLowerCase()); // Match metadata
 
-        console.log(`Checking report ${projectId.toString()} for matches:`, isMatch);
+        console.log(`Checking report ${projectIdString} for matches:`, isMatch);
         return isMatch;
     });
 
     const renderReports = () => {
         if (filteredReports.length === 0) {
             console.log('No reports found matching the search criteria.');
-            return <p>No reports found matching the search criteria.</p>; // Message when no reports match the search
+            return <p>No reports found matching the search criteria.</p>;
         }
 
-        return filteredReports.map((report, index) => (
-            <div key={index} style={{ border: '1px solid #ccc', margin: '10px', padding: '10px' }}>
-                <h3>Report {report.projectId.toString()}</h3> {/* Display report ID */}
-                <p>
-                    <strong>IPFS Hash:</strong> 
-                    <a href={`https://ipfs.io/ipfs/${report.ipfsHash}`} target="_blank" rel="noopener noreferrer">{report.ipfsHash}</a>
-                </p>
-                <p><strong>Project ID:</strong> {ethers.utils.formatUnits(report.projectId, 0)}</p> {/* Display Project ID */}
-                <p><strong>Metadata:</strong> {report.metadata}</p>
-                {/* Add other report details here */}
-            </div>
-        ));
+        return filteredReports.map((report, index) => {
+            const projectIdString = ethers.utils.formatUnits(report.projectId, 0).toString(); // Define here
+
+            return (
+                <div key={index} style={{ border: '1px solid #ccc', margin: '10px', padding: '10px' }}>
+                    <h3>Report ID: {report.id}</h3>
+                    <p><strong>IPFS Hash:</strong> <a href={`https://ipfs.io/ipfs/${report.ipfsHash}`} target="_blank" rel="noopener noreferrer">{report.ipfsHash}</a></p>
+                    <p><strong>Project ID:</strong> {projectIdString}</p> {/* Display Project ID */}
+                    <p><strong>Metadata:</strong> {report.metadata}</p>
+                    <p><strong>Approved:</strong> {report.approved ? 'Yes' : 'No'}</p>
+                    {report.rejectionReason && <p><strong>Rejection Reason:</strong> {report.rejectionReason}</p>}
+                </div>
+            );
+        });
     };
 
     return (

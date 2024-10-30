@@ -8,14 +8,23 @@ const RoleAssignment = () => {
     const [accountAddress, setAccountAddress] = useState('');
     const [rolesForAccount, setRolesForAccount] = useState([]);
     const [addressesWithRole, setAddressesWithRole] = useState([]);
-    const [loading, setLoading] = useState({ assign: false, revoke: false, checkRoles: false, checkAddresses: false });
+    const [newOwnerAddress, setNewOwnerAddress] = useState(''); // New state for ownership transfer
+    const [newAdminAddress, setNewAdminAddress] = useState(''); // New state for admin transfer
+    const [loading, setLoading] = useState({
+        assign: false,
+        revoke: false,
+        checkRoles: false,
+        checkAddresses: false,
+        transferOwnership: false,
+        transferAdminRole: false,
+    });
+
     const contractRef = useRef(null);
     const AUDITOR_ROLE_BYTES32 = ethers.utils.keccak256(ethers.utils.toUtf8Bytes("AUDITOR_ROLE"));
     const CONTRACTOR_ROLE_BYTES32 = ethers.utils.keccak256(ethers.utils.toUtf8Bytes("CONTRACTOR_ROLE"));
-    const DEFAULT_ADMIN_ROLE_BYTES32 = ethers.constants.HashZero; // 0x0000000000000000000000000000000000000000000000000000000000000000
+    const DEFAULT_ADMIN_ROLE_BYTES32 = ethers.constants.HashZero;
 
-    
-    const roleOptions = ["AUDITOR_ROLE", "CONTRACTOR_ROLE", "DEFAULT_ADMIN_ROLE"]; // Include the admin role
+    const roleOptions = ["AUDITOR_ROLE", "CONTRACTOR_ROLE", "DEFAULT_ADMIN_ROLE"];
 
     // Utility function to convert role to Bytes32
     const getRoleBytes32 = (role) => {
@@ -184,84 +193,168 @@ const RoleAssignment = () => {
             setLoading((prev) => ({ ...prev, checkAddresses: false }));
         }
     };
+
+    // Function to transfer contract ownership
+const transferOwnership = async (newOwnerAddress) => {
+    if (!newOwnerAddress) {
+        toast.error("Please enter a valid address for the new owner.");
+        return;
+    }
+
+    try {
+        setLoading((prev) => ({ ...prev, transferOwnership: true }));
+        const tx = await contractRef.current.transferOwnership(newOwnerAddress);
+        await tx.wait();
+        toast.success(`Ownership successfully transferred to ${newOwnerAddress}`);
+    } catch (error) {
+        toast.error("Failed to transfer ownership.");
+        console.error(error);
+    } finally {
+        setLoading((prev) => ({ ...prev, transferOwnership: false }));
+    }
+};
+
+// Function to transfer admin role
+const transferAdminRole = async (newAdminAddress) => {
+    if (!newAdminAddress) {
+        toast.error("Please enter a valid address for the new admin.");
+        return;
+    }
+
+    try {
+        setLoading((prev) => ({ ...prev, transferAdminRole: true }));
+        const tx = await contractRef.current.transferAdminRole(newAdminAddress);
+        await tx.wait();
+        toast.success(`Admin role successfully transferred to ${newAdminAddress}`);
+    } catch (error) {
+        toast.error("Failed to transfer admin role.");
+        console.error(error);
+    } finally {
+        setLoading((prev) => ({ ...prev, transferAdminRole: false }));
+    }
+};
+
     
     
-    return (
+return (
+    <div>
+        <h2>Role Assignment</h2>
+
+        {/* Role Assignment and Revocation */}
         <div>
-            <h2>Role Assignment</h2>
-            <div>
-                <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} disabled={loading.assign || loading.revoke}>
-                    <option value="">Select Role</option>
-                    {roleOptions.map((role) => (
-                        <option key={role} value={role}>{role}</option>
-                    ))}
-                </select>
-                <input
-                    type="text"
-                    placeholder="Account Address"
-                    value={accountAddress}
-                    onChange={(e) => setAccountAddress(e.target.value)}
-                    disabled={loading.assign || loading.revoke}
-                />
-                <button onClick={() => handleRoleAction('assign')} disabled={loading.assign}>
-                    {loading.assign ? 'Assigning Role...' : 'Assign Role'}
-                </button>
-                <button onClick={() => handleRoleAction('revoke')} disabled={loading.revoke}>
-                    {loading.revoke ? 'Revoking Role...' : 'Revoke Role'}
-                </button>
-            </div>
+            <select
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                disabled={loading.assign || loading.revoke}
+            >
+                <option value="">Select Role</option>
+                {roleOptions.map((role) => (
+                    <option key={role} value={role}>{role}</option>
+                ))}
+            </select>
+            <input
+                type="text"
+                placeholder="Account Address"
+                value={accountAddress}
+                onChange={(e) => setAccountAddress(e.target.value)}
+                disabled={loading.assign || loading.revoke}
+            />
+            <button onClick={() => handleRoleAction('assign')} disabled={loading.assign}>
+                {loading.assign ? 'Assigning Role...' : 'Assign Role'}
+            </button>
+            <button onClick={() => handleRoleAction('revoke')} disabled={loading.revoke}>
+                {loading.revoke ? 'Revoking Role...' : 'Revoke Role'}
+            </button>
+        </div>
 
-            <div>
-                <h3>Check Roles for Account</h3>
-                <input
-                    type="text"
-                    placeholder="Account Address"
-                    value={accountAddress}
-                    onChange={(e) => setAccountAddress(e.target.value)}
-                    disabled={loading.checkRoles}
-                />
-                <button onClick={checkRolesForAccount} disabled={loading.checkRoles}>
-                    {loading.checkRoles ? 'Checking...' : 'Check Roles'}
-                </button>
-                {rolesForAccount.length > 0 && (
-                    <div>
-                        <h4>Roles for {accountAddress}:</h4>
-                        <ul>
-                            {rolesForAccount.map((role) => (
-                                <li key={role}>{role}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-            </div>
+        {/* Check Roles for an Account */}
+        <div>
+            <h3>Check Roles for Account</h3>
+            <input
+                type="text"
+                placeholder="Account Address"
+                value={accountAddress}
+                onChange={(e) => setAccountAddress(e.target.value)}
+                disabled={loading.checkRoles}
+            />
+            <button onClick={checkRolesForAccount} disabled={loading.checkRoles}>
+                {loading.checkRoles ? 'Checking...' : 'Check Roles'}
+            </button>
+            {rolesForAccount.length > 0 && (
+                <div>
+                    <h4>Roles for {accountAddress}:</h4>
+                    <ul>
+                        {rolesForAccount.map((role) => (
+                            <li key={role}>{role}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
 
-            <div>
-                <h3>Check Addresses with Role</h3>
-                <select value={selectedRole} onChange={(e) => {
+        {/* Check Addresses with a Specific Role */}
+        <div>
+            <h3>Check Addresses with Role</h3>
+            <select
+                value={selectedRole}
+                onChange={(e) => {
                     setSelectedRole(e.target.value);
                     setAddressesWithRole([]); // Clear previous addresses
-                }} disabled={loading.checkAddresses}>
-                    <option value="">Select Role</option>
-                    {roleOptions.map((role) => (
-                        <option key={role} value={role}>{role}</option>
-                    ))}
-                </select>
-                <button onClick={checkAddressesWithRole} disabled={loading.checkAddresses}>
-                    {loading.checkAddresses ? 'Checking...' : 'Check Addresses'}
-                </button>
-                {addressesWithRole.length > 0 && (
-                    <div>
-                        <h4>Addresses with {selectedRole}:</h4>
-                        <ul>
-                            {addressesWithRole.map((address) => (
-                                <li key={address}>{address}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-            </div>
+                }}
+                disabled={loading.checkAddresses}
+            >
+                <option value="">Select Role</option>
+                {roleOptions.map((role) => (
+                    <option key={role} value={role}>{role}</option>
+                ))}
+            </select>
+            <button onClick={checkAddressesWithRole} disabled={loading.checkAddresses}>
+                {loading.checkAddresses ? 'Checking...' : 'Check Addresses'}
+            </button>
+            {addressesWithRole.length > 0 && (
+                <div>
+                    <h4>Addresses with {selectedRole}:</h4>
+                    <ul>
+                        {addressesWithRole.map((address) => (
+                            <li key={address}>{address}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
-    );
-};
+
+        {/* Transfer Ownership */}
+        <div>
+            <h3>Transfer Ownership</h3>
+            <input
+                type="text"
+                placeholder="Enter new owner's address"
+                value={newOwnerAddress}
+                onChange={(e) => setNewOwnerAddress(e.target.value)}
+                disabled={loading.transferOwnership}
+            />
+            <button onClick={() => transferOwnership(newOwnerAddress)} disabled={loading.transferOwnership}>
+                {loading.transferOwnership ? 'Transferring Ownership...' : 'Transfer Ownership'}
+            </button>
+        </div>
+
+        {/* Transfer Admin Role */}
+        <div>
+            <h3>Transfer Admin Role</h3>
+            <input
+                type="text"
+                placeholder="Enter new admin's address"
+                value={newAdminAddress}
+                onChange={(e) => setNewAdminAddress(e.target.value)}
+                disabled={loading.transferAdminRole}
+            />
+            <button onClick={() => transferAdminRole(newAdminAddress)} disabled={loading.transferAdminRole}>
+                {loading.transferAdminRole ? 'Transferring Admin Role...' : 'Transfer Admin Role'}
+            </button>
+        </div>
+    </div>
+);
+
+}
 
 export default RoleAssignment;
