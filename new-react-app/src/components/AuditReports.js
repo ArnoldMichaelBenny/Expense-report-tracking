@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchReportCount, fetchReportDetails, approveReport, rejectReport, checkAuditorRole } from '../services/contractService';
 import { toast } from 'react-toastify';
+import '../styles/AuditReports.css';
 
 function AuditReports() {
     const [reports, setReports] = useState([]);
@@ -9,6 +10,7 @@ function AuditReports() {
     const [filterStatus, setFilterStatus] = useState('all'); // all, audited, notAudited, approved, rejected
 
     const fetchReports = async () => {
+        setLoading(true);
         try {
             const reportCount = await fetchReportCount();
             const fetchedReports = [];
@@ -89,13 +91,13 @@ function AuditReports() {
     }, []);
 
     if (loading) {
-        return <div>Loading reports...</div>;
+        return <div>Loading reports...</div>; // Consider using a spinner here
     }
 
     return (
-        <div>
+        <div className="auditReports">
             <h2>Audit Reports</h2>
-            <div>
+            <div className="filterContainer">
                 <label>Filter Reports: </label>
                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
                     <option value="all">All</option>
@@ -105,9 +107,9 @@ function AuditReports() {
                     <option value="rejected">Rejected</option>
                 </select>
             </div>
-            <ul>
+            <ul className="reportList">
                 {getFilteredReports().map((report) => (
-                    <li key={report.id}>
+                    <li className="reportItem" key={report.id}>
                         <p>Report ID: {report.id}</p>
                         <p>
                             IPFS Hash:{' '}
@@ -116,11 +118,10 @@ function AuditReports() {
                             </a>
                         </p>
                         <p>Metadata: {report.metadata}</p>
-                        <p>Submitted By: {report.submittedBy}</p>
                         <p>Approved: {report.approved ? 'Yes' : 'No'}</p>
                         {report.rejectionReason && <p>Rejection Reason: {report.rejectionReason}</p>}
                         {isAuditor && !report.approved && !report.rejectionReason && (
-                            <div>
+                            <div className="buttonContainer">
                                 <button onClick={() => handleApprove(report.id)}>Approve</button>
                                 <button onClick={() => handleReject(report.id)}>Reject</button>
                             </div>

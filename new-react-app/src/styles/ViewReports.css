@@ -1,0 +1,66 @@
+/* Container styling */
+.view-reports-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px; /* Increased padding for a more spacious feel */
+    background-color: #F7F5F2; /* Soft Beige for consistent background color */
+    border-radius: 12px; /* Slightly increased border radius for a softer look */
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15); /* Enhanced shadow for greater depth */
+    max-width: 800px;
+    margin: 0 auto; /* Centered container */
+}
+
+/* Title styling */
+.title {
+    color: #2C3A47; /* Deep Gray-Blue for improved visibility */
+    font-size: 2em; /* Increased font size for prominence */
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 30px; /* Increased margin for separation */
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Search input styling */
+.search-input {
+    margin-bottom: 30px; /* Increased spacing for better layout */
+    padding: 12px;
+    width: 100%; /* Full width for consistency */
+    border: none; /* Clean look */
+    background-color: #ffffff; /* White for contrast */
+    border-radius: 8px; /* Rounded corners */
+    font-size: 16px;
+    color: #2C3A47; /* Deep Gray-Blue text color */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Soft shadow for input */
+}
+
+/* Report card styling */
+.report-card {
+    background-color: #ffffff; /* Maintained unified background color */
+    padding: 25px; /* Increased padding for a balanced appearance */
+    margin: 20px 0; /* Spacing between cards */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Softer shadow for cards */
+    border-radius: 8px; /* Rounded corners */
+    line-height: 1.6; /* Improved readability */
+}
+
+/* Text styling for report details */
+.report-card h3 {
+    color: #A3B8B0; /* Muted Blue-Green for headers */
+    font-size: 1.4em; /* Increased size for better visibility */
+    margin-bottom: 12px; /* Added space for clarity */
+}
+
+.report-card p {
+    color: #2C3A47; /* Deep Gray-Blue text color */
+    margin-bottom: 10px; /* Increased spacing for separation */
+    font-size: 1em; /* Standardized font size */
+}
+
+/* No reports message styling */
+.no-reports-message {
+    color: #2C3A47; /* Deep Gray-Blue text color for consistency */
+    font-size: 1.2em; /* Maintained size for clarity */
+    text-align: center;
+    margin-top: 20px; /* Spacing above the message */
+}

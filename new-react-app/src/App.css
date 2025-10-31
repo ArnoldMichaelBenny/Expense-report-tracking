@@ -1,68 +1,215 @@
-/* App.css */
-
+/* Container styling */
 .App {
   text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34; /* You might want to use a different color for your header */
+  font-family: 'Space Grotesk', sans-serif;
+  background-color: #F7F5F2; /* Soft Beige background */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  padding: 20px;
+  color: #17252A; /* Dark Gray-Blue for text */
 }
 
-.App-link {
-  color: #61dafb;
+/* Main heading styling */
+.main-heading {
+  padding: 25px;
+  margin: 20px auto;
+  border-radius: 12px;
+  width: 80%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background-color: #A3B8B0; /* Muted Blue-Green to match navbar */
 }
 
-/* Navbar styles */
-nav {
-  background-color: #71C9CE; /* Change this to your preferred navbar color */
-  padding: 10px 0;
-}
-
-nav ul {
-  list-style: none; /* Remove bullets */
-  padding: 0;
-}
-
-nav ul li {
-  display: inline; /* Horizontal list items */
-  margin: 0 15px; /* Spacing between items */
-}
-
-nav ul li a {
-  text-decoration: none; /* Remove underline */
-  color: white; /* Navbar link color */
+.main-heading h1 {
+  font-size: 2.5em;
+  color: #FEFFFF; /* Light text for readability */
+  margin: 0;
   font-weight: bold;
 }
 
-nav ul li a:hover {
-  color: #E3FDFD; /* Change color on hover */
+/* Navbar styling */
+.navbar {
+  background-color: #A3B8B0; /* Muted Blue-Green */
+  padding: 15px;
+  width: 100%;
+  text-align: center;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  color: #FEFFFF; /* Light text color */
 }
 
-/* Content area */
-.content {
-  padding: 20px; /* Padding for the content area */
+/* Main content area */
+.main-content {
+  padding: 30px;
+  background-color: #F7F5F2; /* Soft Beige */
+  border-radius: 12px;
+  max-width: 900px;
+  width: 90%;
+  margin: 20px auto;
+  color: #17252A; /* Dark text for readability */
 }
 
-/* Optional: Add styles for loading state */
+/* Loading state styling */
 .loading {
   font-size: 1.5rem;
-  color: #333; /* Color for loading text */
+  color: #17252A;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+}
+
+/* Spinner styling */
+.spinner {
+  border: 8px solid #F7F5F2;
+  border-top: 8px solid #A3B8B0;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 1.5s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive styles */
+@media (max-width: 600px) {
+  .main-heading {
+    padding: 15px;
+    font-size: 2em;
+  }
+}
+
+/* Button styling */
+button {
+  padding: 12px 25px;
+  background-color: #17252A; /* Dark button color */
+  border: none;
+  border-radius: 8px;
+  color: #FEFFFF; /* Light button text */
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.1s ease, box-shadow 0.2s;
+  margin: 10px;
+}
+
+button:hover {
+  background-color: #2B7A78;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Upload container styling */
+.file-upload-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background-color: #A3B8B0; /* Muted Blue-Green */
+}
+
+/* Upload Card Styling */
+.upload-card {
+  background-color: #A3B8B0; /* Soft muted greenish color for the card */
+  border-radius: 20px; /* Increased border-radius for more rounded corners */
+  padding: 25px;
+  width: 320px;
+  text-align: center;
+  color: #FEFFFF; /* White text */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Main Content Styling */
+.main-content {
+  padding: 30px;
+  background-color: #F7F5F2; /* Soft beige for the background */
+  border-radius: 20px; /* Rounded corners for the main content */
+  max-width: 900px;
+  width: 90%;
+  margin: 20px auto;
+  color: #333333; /* Neutral dark gray for text */
+}
+
+
+
+/* Main Content Styling */
+.main-content {
+  padding: 30px;
+  background-color: #F7F5F2; /* Soft beige for the background */
+  border-radius: 12px;
+  max-width: 900px;
+  width: 90%;
+  margin: 20px auto;
+  color: #333333; /* Neutral dark gray for text */
+}
+
+
+.upload-card input {
+  margin-top: 12px;
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  background-color: #FEFFFF; /* White for input field */
+  color: #17252A; /* Dark text for input */
+}
+
+.upload-card label {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #17252A;
+  color: #FEFFFF;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-top: 12px;
+}
+
+.upload-card label:hover {
+  background-color: #A3B8B0; /* Muted Blue-Green on hover */
+  transform: scale(1.03);
+}
+
+.upload-button {
+  background-color: #17252A;
+  color: #FEFFFF;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 20px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.upload-button:hover {
+  background-color: #2B7A78;
+  transform: scale(1.03);
+}
+
+.upload-button:disabled {
+  background-color: #c1c1c1;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.report-count {
+  margin-top: 15px;
+  color: #17252A;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fileUploadContainer {
+  margin-bottom: 20px;
 }

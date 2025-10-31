@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchReportDetails, fetchReportCount } from '../services/contractService';
 import { toast } from 'react-toastify';
 import { ethers } from 'ethers';
+import '../styles/ViewReports.css'; // Import the CSS file
 
 const ViewReports = () => {
     const [reports, setReports] = useState([]);
@@ -63,17 +64,17 @@ const ViewReports = () => {
     const renderReports = () => {
         if (filteredReports.length === 0) {
             console.log('No reports found matching the search criteria.');
-            return <p>No reports found matching the search criteria.</p>;
+            return <p className="no-reports-message">No reports found matching the search criteria.</p>;
         }
 
         return filteredReports.map((report, index) => {
-            const projectIdString = ethers.utils.formatUnits(report.projectId, 0).toString(); // Define here
+            const projectIdString = ethers.utils.formatUnits(report.projectId, 0).toString();
 
             return (
-                <div key={index} style={{ border: '1px solid #ccc', margin: '10px', padding: '10px' }}>
+                <div key={index} className="report-card">
                     <h3>Report ID: {report.id}</h3>
                     <p><strong>IPFS Hash:</strong> <a href={`https://ipfs.io/ipfs/${report.ipfsHash}`} target="_blank" rel="noopener noreferrer">{report.ipfsHash}</a></p>
-                    <p><strong>Project ID:</strong> {projectIdString}</p> {/* Display Project ID */}
+                    <p><strong>Project ID:</strong> {projectIdString}</p>
                     <p><strong>Metadata:</strong> {report.metadata}</p>
                     <p><strong>Approved:</strong> {report.approved ? 'Yes' : 'No'}</p>
                     {report.rejectionReason && <p><strong>Rejection Reason:</strong> {report.rejectionReason}</p>}
@@ -83,14 +84,14 @@ const ViewReports = () => {
     };
 
     return (
-        <div>
-            <h2>View Reports</h2>
+        <div className="view-reports-container">
+            <h2 className="title">View Reports</h2>
             <input
                 type="text"
                 placeholder="Search Reports by ID, IPFS Hash, or Metadata..."
                 value={searchQuery}
                 onChange={handleSearch}
-                style={{ marginBottom: '20px', padding: '10px', width: '100%' }}
+                className="search-input"
             />
             {loading ? (
                 <p>Loading reports...</p>

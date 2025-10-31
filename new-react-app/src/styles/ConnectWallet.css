@@ -1,0 +1,50 @@
+/* Connect Wallet Container */
+.connectWalletContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Connect Button Styling */
+.connectButton {
+  padding: 12px 24px; /* Enhanced padding for balanced look */
+  background-color: #A3B8B0; /* Muted Blue-Green */
+  border: none;
+  border-radius: 10px; /* Rounded corners */
+  color: #FEFFFF; /* Light text color */
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-bottom: 15px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Light shadow for depth */
+}
+
+/* Disabled Button State */
+.connectButton:disabled {
+  background-color: #DEF2F1; /* Neutral background for disabled state */
+  cursor: not-allowed;
+  color: #c1c1c1; /* Softer text color for disabled button */
+}
+
+/* Hover State */
+.connectButton:hover:not(:disabled) {
+  background-color: #17252A; /* Darker shade on hover */
+  transform: translateY(-3px); /* Lift effect */
+}
+
+/* Connected Account Text */
+.connectedAccountContainer {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #17252A; /* Consistent text color */
+}
+
+/* Error Message Styling */
+.errorMessage {
+  color: #ff4d4d; /* Bright red for visibility */
+  margin-top: 10px;
+  font-size: 14px;
+}

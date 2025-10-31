@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ConnectWallet from './components/ConnectWallet';
 import FileUpload from './components/FileUpload';
 import ViewReports from './components/ViewReports';
 import RoleAssignment from './components/RoleAssignment';
-import AuditReports from './components/AuditReports'; // Import the AuditReports component
+import AuditReports from './components/AuditReports';
+import Navbar from './components/Navbar';
+import Home from './components/Home';
 import { initializeContract } from './services/contractService'; 
 import { ToastContainer, toast } from 'react-toastify'; 
 import 'react-toastify/dist/ReactToastify.css';
+import './App.css'; // Overall app styles
 
 function App() {
     const [loading, setLoading] = useState(true); 
@@ -36,30 +39,27 @@ function App() {
         <Router>
             <div className="App">
                 <ToastContainer />
-                <h1>Expense Reporting System</h1>
 
-                <ConnectWallet />
+                {/* Main heading with enhanced styling */}
+                <header className="main-heading">
+                    <h1>Expense Reporting System</h1>
+                </header>
 
-                <nav>
-                    <ul>
-                        <li><Link to="/">Home</Link></li>
-                        <li><Link to="/upload">Submit Report</Link></li>
-                        <li><Link to="/view">View Reports</Link></li>
-                        <li><Link to="/role-assignment">Role Assignment</Link></li>
-                        <li><Link to="/audit">Audit Reports</Link></li> {/* New link for Audit Reports */}
-                    </ul>
-                </nav>
+                <Navbar /> {/* Navbar component */}
+                <ConnectWallet /> {/* Connect Wallet component */}
 
                 {loading ? (
-                    <div>Loading...</div>
+                    <div className="spinner"></div> // Loading spinner
                 ) : (
-                    <Routes>
-                        <Route path="/" element={<div>Welcome to the Expense Reporting System</div>} />
-                        <Route path="/upload" element={<FileUpload />} />
-                        <Route path="/view" element={<ViewReports />} />
-                        <Route path="/role-assignment" element={<RoleAssignment />} />
-                        <Route path="/audit" element={<AuditReports />} /> {/* New route for Audit Reports */}
-                    </Routes>
+                    <div className="main-content">
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/upload" element={<FileUpload />} />
+                            <Route path="/view" element={<ViewReports />} />
+                            <Route path="/role-assignment" element={<RoleAssignment />} />
+                            <Route path="/audit" element={<AuditReports />} />
+                        </Routes>
+                    </div>
                 )}
             </div>
         </Router>

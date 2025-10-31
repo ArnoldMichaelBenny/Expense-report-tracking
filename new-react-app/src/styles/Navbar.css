@@ -1,0 +1,45 @@
+/* Navbar Styling */
+nav {
+    background-color: #A3B8B0; /* Muted Blue-Green for the navbar background */
+    padding: 10px 0; /* Consistent padding for balance */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Light shadow for depth */
+    width: 100%; /* Full width */
+    display: flex; /* Flexbox for alignment */
+    justify-content: center; /* Centered content */
+    border-radius: 0; /* Straight corners for a clean look */
+}
+
+/* Navbar Links Styling */
+nav ul {
+    list-style: none; /* No bullet points */
+    padding: 0; /* Remove padding */
+    display: flex; /* Flexbox for alignment */
+    justify-content: center; /* Center items */
+    gap: 25px; /* Spacing between items */
+}
+
+/* Link Styles */
+nav ul li a {
+    text-decoration: none; /* No underline */
+    color: #F7F5F2; /* Soft Beige link color for contrast */
+    font-weight: bold; /* Bold text for emphasis */
+    padding: 8px 15px; /* Padding for clickable area */
+    border-radius: 5px; /* Rounded corners for links */
+    font-family: 'Space Grotesk', sans-serif; /* Consistent font family */
+    transition: background-color 0.2s ease, color 0.2s ease; /* Smooth transitions */
+}
+
+/* Hover Effect for Links */
+nav ul li a:hover {
+    background-color: #F7F5F2; /* Hover background color */
+    color: #2C3A47; /* Dark Gray-Blue text color on hover for contrast */
+}
+
+/* Responsive Styles */
+@media (max-width: 600px) {
+    nav ul {
+        flex-direction: column; /* Stack items vertically on small screens */
+        align-items: center; /* Center align items */
+        gap: 15px; /* Adjusted spacing for smaller screens */
+    }
+}

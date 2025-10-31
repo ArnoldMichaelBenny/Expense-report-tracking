@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { initializeContract } from '../services/contractService';
 import { toast } from 'react-toastify';
+import '../styles/RoleAssignment.css';
 
 const RoleAssignment = () => {
     const [selectedRole, setSelectedRole] = useState('');
@@ -237,12 +238,14 @@ const transferAdminRole = async (newAdminAddress) => {
     
     
 return (
-    <div>
-        <h2>Role Assignment</h2>
+    <div className="role-assignment-container">
+        <h2 className="title">Role Assignment</h2>
 
         {/* Role Assignment and Revocation */}
-        <div>
+        <div className="role-action-section">
+            <h3>Assign or Revoke Role</h3>
             <select
+                className="role-select"
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
                 disabled={loading.assign || loading.revoke}
@@ -254,30 +257,32 @@ return (
             </select>
             <input
                 type="text"
+                className="address-input"
                 placeholder="Account Address"
                 value={accountAddress}
                 onChange={(e) => setAccountAddress(e.target.value)}
                 disabled={loading.assign || loading.revoke}
             />
-            <button onClick={() => handleRoleAction('assign')} disabled={loading.assign}>
+            <button className="action-button" onClick={() => handleRoleAction('assign')} disabled={loading.assign}>
                 {loading.assign ? 'Assigning Role...' : 'Assign Role'}
             </button>
-            <button onClick={() => handleRoleAction('revoke')} disabled={loading.revoke}>
+            <button className="action-button" onClick={() => handleRoleAction('revoke')} disabled={loading.revoke}>
                 {loading.revoke ? 'Revoking Role...' : 'Revoke Role'}
             </button>
         </div>
 
         {/* Check Roles for an Account */}
-        <div>
+        <div className="check-roles-section">
             <h3>Check Roles for Account</h3>
             <input
                 type="text"
+                className="address-input"
                 placeholder="Account Address"
                 value={accountAddress}
                 onChange={(e) => setAccountAddress(e.target.value)}
                 disabled={loading.checkRoles}
             />
-            <button onClick={checkRolesForAccount} disabled={loading.checkRoles}>
+            <button className="action-button" onClick={checkRolesForAccount} disabled={loading.checkRoles}>
                 {loading.checkRoles ? 'Checking...' : 'Check Roles'}
             </button>
             {rolesForAccount.length > 0 && (
@@ -293,9 +298,10 @@ return (
         </div>
 
         {/* Check Addresses with a Specific Role */}
-        <div>
+        <div className="check-addresses-section">
             <h3>Check Addresses with Role</h3>
             <select
+                className="role-select"
                 value={selectedRole}
                 onChange={(e) => {
                     setSelectedRole(e.target.value);
@@ -308,7 +314,7 @@ return (
                     <option key={role} value={role}>{role}</option>
                 ))}
             </select>
-            <button onClick={checkAddressesWithRole} disabled={loading.checkAddresses}>
+            <button className="action-button" onClick={checkAddressesWithRole} disabled={loading.checkAddresses}>
                 {loading.checkAddresses ? 'Checking...' : 'Check Addresses'}
             </button>
             {addressesWithRole.length > 0 && (
@@ -324,31 +330,33 @@ return (
         </div>
 
         {/* Transfer Ownership */}
-        <div>
+        <div className="transfer-section">
             <h3>Transfer Ownership</h3>
             <input
                 type="text"
+                className="address-input"
                 placeholder="Enter new owner's address"
                 value={newOwnerAddress}
                 onChange={(e) => setNewOwnerAddress(e.target.value)}
                 disabled={loading.transferOwnership}
             />
-            <button onClick={() => transferOwnership(newOwnerAddress)} disabled={loading.transferOwnership}>
+            <button className="action-button" onClick={() => transferOwnership(newOwnerAddress)} disabled={loading.transferOwnership}>
                 {loading.transferOwnership ? 'Transferring Ownership...' : 'Transfer Ownership'}
             </button>
         </div>
 
         {/* Transfer Admin Role */}
-        <div>
+        <div className="transfer-section">
             <h3>Transfer Admin Role</h3>
             <input
                 type="text"
+                className="address-input"
                 placeholder="Enter new admin's address"
                 value={newAdminAddress}
                 onChange={(e) => setNewAdminAddress(e.target.value)}
                 disabled={loading.transferAdminRole}
             />
-            <button onClick={() => transferAdminRole(newAdminAddress)} disabled={loading.transferAdminRole}>
+            <button className="action-button" onClick={() => transferAdminRole(newAdminAddress)} disabled={loading.transferAdminRole}>
                 {loading.transferAdminRole ? 'Transferring Admin Role...' : 'Transfer Admin Role'}
             </button>
         </div>

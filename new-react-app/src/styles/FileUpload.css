@@ -1,0 +1,48 @@
+/* Container styling */
+.view-reports-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 25px;
+    background-color: #F7F5F2; /* Soft Beige for main container */
+    border-radius: 30px !important; /* Increased radius for rounder corners */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); /* Softer shadow */
+    max-width: 800px;
+    margin: 0 auto;
+    overflow: hidden; /* Ensures rounding is maintained for child elements */
+}
+
+/* Report card styling */
+.report-card {
+    background-color: #FFFFFF; /* White background for report cards */
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08); /* Subtler shadow */
+    border-radius: 20px !important; /* Increased radius for more rounded corners */
+    line-height: 1.6;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.report-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Slightly more shadow on hover */
+    transform: scale(1.02); /* Slight scale effect */
+}
+
+/* Button styling */
+.button {
+    background-color: #A3B8B0; /* Muted Blue-Green button background */
+    color: #FEFFFF;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 20px !important; /* Rounded corners */
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    margin-top: 15px;
+}
+
+.button:hover {
+    background-color: #2C3A47; /* Dark Gray-Blue on hover */
+    transform: translateY(-3px); /* Slight lift for emphasis */
+}

@@ -1,0 +1,96 @@
+/* Container styling */
+.role-assignment-container {
+    padding: 20px;
+    background-color: #F7F5F2; /* Updated background to Soft Beige */
+    border-radius: 10px; /* Subtle border radius */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08); /* Lighter shadow for a sleek look */
+}
+
+/* Title styling */
+.title {
+    color: #2C3A47; /* Updated to Deep Gray-Blue for title */
+    font-size: 1.8em; /* Slightly smaller font size */
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Section heading styling for h3 elements */
+h3 {
+    color: #A3B8B0; /* Muted Blue-Green for section headings */
+    font-size: 1.3em; /* Slightly smaller */
+    font-weight: 500;
+    margin-bottom: 15px;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Section styling */
+.role-action-section,
+.check-roles-section,
+.check-addresses-section,
+.transfer-section {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #ffffff; /* Kept sections white for contrast */
+    border-radius: 6px; /* Reduced border radius */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Subtle shadow */
+}
+
+/* Input fields */
+.role-select,
+.address-input {
+    margin-right: 8px;
+    padding: 8px; /* Reduced padding */
+    border: none;
+    background-color: #F0EBE3; /* Light beige for input fields */
+    width: 220px; /* Reduced width */
+    font-size: 15px;
+    color: #2C3A47; /* Dark text color */
+    border-radius: 6px;
+}
+
+/* Button styling */
+.action-button {
+    padding: 10px 16px; /* Sleeker padding */
+    background-color: #A3B8B0; /* Muted Blue-Green for buttons */
+    color: #FEFFFF;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    width: 48%; /* Sleek, reduced width */
+}
+
+/* Align buttons in the same line */
+.button-group {
+    display: flex;
+    gap: 8px; /* Reduced spacing between buttons */
+    justify-content: flex-start;
+}
+
+/* Button hover effect */
+.action-button:hover {
+    background-color: #2C3A47; /* Darker hover effect */
+    transform: translateY(-1px); /* Slightly smaller lift effect */
+}
+
+/* Optional: Responsive styling */
+@media (max-width: 768px) {
+    .role-assignment-container {
+        padding: 15px;
+    }
+
+    .role-select,
+    .address-input {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .action-button {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+}
